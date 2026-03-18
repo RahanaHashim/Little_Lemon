@@ -1,5 +1,6 @@
 package com.dhashdev.littlelemon
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -30,6 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
+import androidx.navigation.compose.rememberNavController
 import androidx.room.Room
 import androidx.room.Room.databaseBuilder
 import com.dhashdev.littlelemon.ui.theme.LittleLemonTheme
@@ -43,7 +45,8 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-class MainActivity : ComponentActivity() { private val httpClient = HttpClient(Android) {
+class MainActivity : ComponentActivity() {
+    private val httpClient = HttpClient(Android) {
     install(ContentNegotiation) {
         json(contentType = ContentType("text", "plain"))
     }
@@ -55,8 +58,13 @@ class MainActivity : ComponentActivity() { private val httpClient = HttpClient(A
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val sharedPrefs = getSharedPreferences("LittleLemon",Context.MODE_PRIVATE)
+        val isLoggedIn = sharedPrefs.getString("email","").isNullOrEmpty().not()
+
         setContent {
-            LittleLemonTheme {
+            val navController = rememberNavController()
+            NavigationComposable(navController = navController, isLoggedIn = isLoggedIn)
+            /*LittleLemonTheme {
                 // add databaseMenuItems code here
                 val databaseMenuItems by database.menuItemDao().getAll().observeAsState(emptyList())
 
@@ -107,7 +115,7 @@ class MainActivity : ComponentActivity() { private val httpClient = HttpClient(A
 
                     MenuItemsList(menuItems)
                 }
-            }
+            }*/
         }
 
         lifecycleScope.launch(Dispatchers.IO) {
